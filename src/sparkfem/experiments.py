@@ -32,7 +32,9 @@ def compare_june() -> dict:
     apart = solve_field(mesh, 12.0, eps=1.0, hot=("stud",), floating=("electrode", "core"))
     joined = solve_field(mesh, 12.0)
     return {
-        "difference to Ansys beside the plug, V": {k: {a: r(b, 3) for a, b in v.items()} for k, v in rows.items()},
+        "difference to Ansys beside the plug, V": {
+            k: {a: b if a == "points" else r(b, 3) for a, b in v.items()} for k, v in rows.items()
+        },
         "Ansys legend, V": [-0.0380444823106492, 12.065567670558],
         "own solution, V": [float(joined.v.min()), float(joined.v.max())],
         "voltage of the centre electrode when the way is interrupted, V": r(apart.floating, 3),

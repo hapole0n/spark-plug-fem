@@ -110,6 +110,7 @@ def plug_mesh(plug: Plug = Plug(), scale: float = 1.0, air: bool = True) -> Mesh
         ((plug.electrode - plug.edge) * MM, plug.tip * MM, 0.35 * plug.edge * MM),
         (0.0, (plug.tip + plug.gap / 2) * MM, 0.09 * plug.gap * MM),
         (plug.electrode * MM, plug.insulator_tip * MM, 0.12 * MM),
+        (1.3 * MM, (plug.tip + plug.gap + 0.05) * MM, 0.04 * MM),
     ]
 
     def size(x: np.ndarray) -> np.ndarray:
