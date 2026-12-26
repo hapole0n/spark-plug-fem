@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sparkfem"
+version = "1.0.0"
+description = "Axisymmetric finite elements for a spark plug: voltage map, voltage for a spark, temperature of the insulator nose"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Oleh Kropyva", email = "mail@kropyva.com" }]
+dependencies = ["numpy>=1.26", "scipy>=1.12"]
+
+[project.optional-dependencies]
+plots = ["matplotlib>=3.8", "pillow>=10"]
+test = ["pytest>=8", "ruff>=0.6", "scikit-fem>=10"]
+
+[project.scripts]
+sparkfem = "sparkfem.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["tools/style", "notebooks"]
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["B008"]  # frozen dataclasses as defaults
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
