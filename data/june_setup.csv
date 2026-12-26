@@ -1,0 +1,10 @@
+name in the project file,what the part is,from mm,to mm,material in the project file,relative permittivity,conductivity S/m,voltage
+Terminal,nut at the end of the plug,0,17,aluminum_EC,1,36000000,12 V
+Center_Electrode,rod behind the terminal,4,76,steel_1010,1,2000000,none (touches the nut)
+Resistor,disc 0.4 mm behind the rod,76,78,copper,1,58000000,none
+Copper_Core,the whole centre electrode with its thin tip,78,134,Ceramic5,1,0.0001,none
+Insulator,insulator,17,130,Ceramic5,1,0.0001,none
+Metal_Shell,shell with thread and ground electrode,61,137,steel_1008,1,2000000,0 V
+sPECIAL_pACKING,ring between insulator and shell,62,67,steel_1008,1,2000000,none
+Gasket,sealing ring under the shell,98,103,steel_1008,1,2000000,none
+Region,air around the plug,-137,274,air,1.0006,0,none
