@@ -86,6 +86,10 @@ def spark() -> dict:
             sig(breakdown.uniform(1.0), 3),
             sig(breakdown.table(1.0), 3),
         ],
+        "plates, 1 mm, at the spark: the same two, kV": [
+            sig(breakdown.uniform(1.0, delta), 3),
+            sig(breakdown.table(1.0, delta), 3),
+        ],
         "gaps": rows,
         "worn: gap 1.3 mm, edge 0.4 mm, kV": sig(Gap(Plug(gap=1.3, edge=0.4)).spark(delta).kv, 3),
         "field from the edge / field in the middle, after 0, 0.1, 0.2, 0.3 mm": [
