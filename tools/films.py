@@ -1,4 +1,4 @@
-"""Pictures of the README, all calculated by the solver. python tools/films.py [banner noses gap map charts]
+"""Pictures of the README, all calculated by the solver. python tools/films.py [banner parts noses map gap charts]
 
 SPARKFEM_CACHE: folder for the warm-up runs and views, so that a second start is fast.
 SPARKFEM_MP4: folder for mp4 films.
@@ -138,6 +138,14 @@ def scale_bar(im: Image.Image, x, y, w, h, stops, marks):
     return im
 
 
+MP4 = {
+    "banner": "plug_warms_up",
+    "noses": "three_nose_lengths",
+    "voltage": "voltage_map",
+    "gap": "spark_in_two_gaps",
+}
+
+
 def save(name: str, frames: list[np.ndarray], ms: list[int], quality=80):
     size = ostre.zapisz(frames, OUT / f"{name}.webp", ms, quality)
     print(name, len(frames), "frames", round(size / 1e6, 2), "MB", flush=True)
@@ -170,7 +178,7 @@ def save(name: str, frames: list[np.ndarray], ms: list[int], quality=80):
             "+faststart",
             "-map_metadata",
             "-1",
-            str(Path(folder) / f"{name}.mp4"),
+            str(Path(folder) / f"{MP4[name]}.mp4"),
         ]
         raw = b"".join(f.tobytes() * max(1, round(m / 50)) for f, m in zip(frames, ms, strict=True))
         subprocess.run(cmd, input=raw, check=True)
@@ -190,7 +198,7 @@ def banner():
         s.lines(
             c.x + 9,
             c.y + 46,
-            ["from cold to full load,", "calculated with my own", "finite elements in Python"],
+            ["from cold to full load,", "calculated with finite", "elements in Python"],
             "lead",
             step=19,
         )
@@ -243,6 +251,43 @@ def chart(s, b: Box, hot: Hot, curve, sec, end=24.0, top=950.0):
     s.d.rectangle([px - 2, py - 2, px + 2, py + 2], fill=WHITE)
 
 
+def parts():
+    """The whole plug in its natural colours, with the names of its parts."""
+    w, h = 1632, 560
+    v = cached(f"view_parts_{w}", lambda: View(Plug(), w, h, 0.053, -15.5, lift=-0.6))
+    c = np.array([NATURAL[p] for p in PARTS], float)[v.part] * v.light[..., None]
+    c[v.edge] *= 0.3
+    c[v.part == 0] = NIGHT
+    im = Image.fromarray(np.clip(c, 0, 255).astype(np.uint8))
+    d = ImageDraw.Draw(im)
+
+    def spot(x, y, z):
+        """Pixel of a point of the plug, x up, y to the viewer, z along the axis, in mm."""
+        q = np.array([x, y, z + 15.5])
+        return w / 2 + q @ v.right / 0.053, h / 2 - (q @ v.up + 0.6) / 0.053
+
+    for txt, at, to in (
+        ("terminal", (150, 60), (1.5, 0, -50)),
+        ("insulator, ceramic", (420, 60), (3.6, 0, -34)),
+        ("steel shell", (850, 40), (6.6, 0, -9)),
+        ("seat of the ceramic", (1090, 90), (4.3, 0, 6.6)),
+        ("nose", (1330, 140), (2.0, 0, 15)),
+        ("glass seal with resistor", (560, 505), (0, 1.0, -9)),
+        ("electrode with copper core", (960, 505), (0, 0.4, 8)),
+        ("gap", (1290, 505), (-0.3, 0, 22.5)),
+        ("ground electrode", (1500, 505), (-2.5, 1.3, 23.6)),
+    ):
+        px, py = spot(*to)
+        d.line([(at[0], at[1] + (14 if at[1] < 300 else -14)), (px, py)], fill=WHITE, width=3)
+        d.ellipse([px - 6, py - 6, px + 6, py + 6], fill=GOLD, outline=NIGHT)
+        label(im, *at, txt, 26, anchor="mm")
+    s = ostre.Ostry(840, 336)
+    b = s.window(8, 8, 824, 320, "parts.exe", "glow", status=["typical M14 plug, 78 mm long", "a quarter is cut away"])
+    s.foto(Box(b.x, b.y + 1, 816, 270), im.crop((0, 10, w, 550)))
+    OUT.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(s.gotowa()).save(OUT / "parts.png", optimize=True)
+
+
 def noses():
     """Short, middle and long nose under the same load."""
     size = (528, 460)
@@ -255,7 +300,7 @@ def noses():
         s = ostre.Ostry(840, 316)
         for i, (n, hot, title) in enumerate(all_):
             now = float(np.interp(sec, hot.t, hot.curve()))
-            c = s.window(8 + 276 * i, 8, 272, 300, f"{n:g} mm", "glow", status=title)
+            c = s.window(8 + 276 * i, 8, 272, 300, f"nose {n:g} mm", "glow", status=title)
             im = hot.picture(sec)
             label(im, 16, 10, f"{now:.0f} C", 60, (130, 240, 160) if now >= CLEAN else (255, 180, 110))
             if i == 0:
@@ -294,59 +339,38 @@ class Flat:
 
 
 def volt_map():
-    """The setting of June inside a plug with a gap, and the same plug with an unbroken way for the voltage."""
-    mesh = plug_mesh()
-    w, h = 1632, 300
+    """The materials of June in this plug, and the same plug with an electrode that conducts."""
+    plug, w, h = Plug(), 1632, 300
+    mesh = plug_mesh(plug)
     fl = Flat(mesh, w, h, -56, 28)
-    a = solve_field(mesh, 12.0, eps=1.0, hot=("stud",), floating=("electrode", "core"))
-    b = solve_field(mesh, 12.0)
-    maps = [fl.nodes(f.v) for f in (a, b)]
+    tip = np.array([[0.0, plug.tip * MM]])
+    june_like = solve_field(mesh, 12.0, eps=1.0, hot=("stud", "glass"))
+    cases = [
+        ("materials of June 2026: the centre electrode does not conduct", june_like),
+        ("now: electrode of nickel and copper, insulator of alumina", solve_field(mesh, 12.0)),
+    ]
+    maps = [(title, fl.nodes(f.v), float(mesh.value(f.v, tip)[0])) for title, f in cases]
     frames = []
-    ramp_up = np.concatenate([np.linspace(0, 1, 34) ** 1.0, np.ones(26)])
-    for f in ramp_up:
+    for f in np.concatenate([np.linspace(0, 1, 34), np.ones(26)]):
         s = ostre.Ostry(840, 402)
-        for i, (v, title, st) in enumerate(
-            zip(
-                maps,
-                (
-                    "June 2026: the way of the 12 V ends inside the plug",
-                    "now: terminal, glass seal and electrode are connected",
-                ),
-                ("electrode %.2f V" % (a.floating * f), "electrode %.1f V" % (12 * f)),
-                strict=True,
-            )
-        ):
-            c = s.window(
-                8,
-                8 + 196 * i,
-                824,
-                190,
-                title,
-                "glow",
-                active=bool(i),
-                status=[
-                    f"terminal {12 * f:4.1f} V",
-                    st,
-                    "field in the gap %.2f V/mm" % (12 * f if i else a.floating * f),
-                ],
-            )
+        for i, (title, v, end) in enumerate(maps):
+            status = [f"terminal {12 * f:4.1f} V", f"tip of the electrode {end * f:4.2f} V", "1 V from line to line"]
+            c = s.window(8, 8 + 196 * i, 824, 190, title, "glow", active=bool(i), status=status)
             x = v * f
             im = ramp(x / 12, VOLT)
-            lines = np.floor(x + 1e-9)
+            level = np.floor(x + 1e-9)
             ring = np.zeros(x.shape, bool)
-            ring[1:] |= lines[1:] != lines[:-1]
-            ring[:, 1:] |= lines[:, 1:] != lines[:, :-1]
-            im[ring] = im[ring] * 0.55
+            ring[1:] |= level[1:] != level[:-1]
+            ring[:, 1:] |= level[:, 1:] != level[:, :-1]
+            im[ring] *= 0.55
             im[fl.edge] = (10, 14, 30)
             pic = Image.fromarray(im.astype(np.uint8))
-            tip = fl.px(0, 21)
-            d = ImageDraw.Draw(pic)
-            if i == 0 and f > 0.6:
-                d.line([(1130, 40), fl.px(0, -14)], fill=WHITE, width=3)
-                label(pic, 1140, 18, "no metal contact here", 26)
-            label(pic, 14, 10, "terminal", 24)
-            label(pic, tip[0] - 8, 262, "gap", 24, anchor="ma")
-            s.foto(Box(c.x, c.y + 1, 816, 150 - 7), pic.crop((0, 7, w, 293)))
+            label(pic, 14, 12, "terminal", 24)
+            label(pic, fl.px(0, 22.5)[0], 256, "gap", 24, anchor="ma")
+            if f > 0.5:
+                ImageDraw.Draw(pic).line([(1000, 268), fl.px(0, 4)], fill=WHITE, width=3)
+                label(pic, 992, 256, "centre electrode", 24, anchor="ra")
+            s.foto(Box(c.x, c.y + 1, 816, 143), pic.crop((0, 7, w, 293)))
         frames.append(s.gotowa())
     save("voltage", frames, [80] * (len(frames) - 1) + [1500])
 
@@ -359,10 +383,10 @@ def gap():
     for g in (0.7, 1.3):
         x = cached(f"gap_{g:g}", lambda g=g: Gap(Plug(gap=g)))
         kv = x.spark(delta).kv
-        near = [breakdown.along(s / MM, e / 1e6, delta) for _, s, e in x.lines]
+        near = [breakdown.along(line.s / MM, line.e / 1e6, delta) for line in x.lines]
         fl = Flat(x.field.mesh, w, h, 18.6, 25.0)
         e = fl.nodes(np.hypot(*smooth_gradient(x.field.mesh, x.field.v, x.field.mesh.where("air")).T) / 1e6)
-        sets.append((g, kv, fl, e, x.lines[int(np.argmin(near))][0] / MM, x.spark(delta).peak))
+        sets.append((g, kv, fl, e, x.lines[int(np.argmin(near))].points / MM, x.spark(delta).peak))
     rng = np.random.default_rng(3)
     frames, ms = [], []
     top = 22.0
@@ -433,7 +457,7 @@ def charts():
             z,
             f.mesh.value(f.v, np.stack([np.full(200, rows[0, 1]), z], 1) * MM),
             color=NAVY,
-            label="own solver, rough outline",
+            label="this solver, sizes from the project file",
         )
         a.plot(rows[:, 0], rows[:, 2], "o", ms=3.4, color=RED, label="Ansys, June 2026, from the colours")
         a.axvspan(0, june.LENGTH, color="#e8eef4", zorder=0)
@@ -446,7 +470,10 @@ def charts():
         OUT / "june.png",
         "june.csv",
         "chart",
-        status=[f"rms difference {R['june']['difference to Ansys beside the plug, V']['left']['rms']} V of 12 V"],
+        status=[
+            "rms difference "
+            + " and ".join(f"{x['rms']:.2f} V" for x in R["june"]["difference to Ansys beside the plug, V"].values())
+        ],
     )
     # spark
     rows = R["spark"]["gaps"]
@@ -484,15 +511,20 @@ def charts():
     a.set(xlabel="edge of a triangle, mm", ylabel="largest error for 1 V", title="Coaxial tube with two layers")
     a.legend(fontsize=8.5)
     p = R["convergence"]["plug"]
-    for key, col in (("capacitance, pF", TEAL), ("spark, kV", RED), ("nose, C", LEAF)):
-        y = np.array([x[key] for x in p])
-        b.semilogx([x["nodes"] for x in p], 100 * (y / y[-1] - 1), "o-", color=col, label=key.split(",")[0])
+    nodes = [x["nodes"] for x in p]
+    for key, against, col, line, name in (
+        ("capacitance, pF", "capacitance, pF", TEAL, "o-", "capacitance"),
+        ("nose, C", "nose, C", LEAF, "o-", "temperature of the nose"),
+        ("spark, kV", "spark, kV", RED, "o-", "voltage for a spark"),
+        ("spark with the plain mean of the field, kV", "spark, kV", GRAY, "o--", "the same, plain mean of the field"),
+    ):
+        b.semilogx(nodes, [100 * (x[key] / p[-1][against] - 1) for x in p], line, color=col, label=name)
     b.set(xlabel="nodes", ylabel="% from the finest mesh", title="The plug")
     b.legend(fontsize=8.5)
     okno(fig, OUT / "convergence.png", "mesh.csv", "chart")
 
 
-ALL = {"banner": banner, "noses": noses, "map": volt_map, "gap": gap, "charts": charts}
+ALL = {"banner": banner, "parts": parts, "noses": noses, "map": volt_map, "gap": gap, "charts": charts}
 
 if __name__ == "__main__":
     for name in sys.argv[1:] or ALL:

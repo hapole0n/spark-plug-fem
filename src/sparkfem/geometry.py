@@ -54,10 +54,12 @@ class Plug:
         if not (s > -2 and self.nose >= 5 and 0 < self.edge < self.electrode and self.gap > 0):
             raise ValueError("these dimensions do not make a plug")
         rb, rc, e = self.electrode, self.core, self.edge
-        arc = [(rb - e + e * np.cos(a), tip - e + e * np.sin(a)) for a in np.linspace(0, np.pi / 2, 9)]
-        g = tip + self.gap
+        quarter = np.linspace(0, np.pi / 2, 17)
+        arc = [(rb - e + e * np.cos(a), tip - e + e * np.sin(a)) for a in quarter]
+        g, w, q = tip + self.gap, 1.35, 0.2
+        front = [(w - q + q * np.sin(a), g + q - q * np.cos(a)) for a in quarter]
         parts = {
-            "ground": [(0, g), (1.25, g), (1.35, g + 0.1), (1.35, g + 1.2), (1.25, g + 1.3), (0, g + 1.3)],
+            "ground": [(0, g), *front, (w, g + 1.3), (0, g + 1.3)],
             "shell": [
                 (4.7, s),
                 (3.93, s + 0.7),
@@ -106,19 +108,21 @@ class Plug:
 def plug_mesh(plug: Plug = Plug(), scale: float = 1.0, air: bool = True) -> Mesh:
     """Mesh of the plug. scale=0.5 halves every edge, which gives about four times more triangles."""
     regions = plug.regions() if air else [r for r in plug.regions(None) if r.name != "ground"]
-    fine = [
-        ((plug.electrode - plug.edge) * MM, plug.tip * MM, 0.35 * plug.edge * MM),
-        (0.0, (plug.tip + plug.gap / 2) * MM, 0.09 * plug.gap * MM),
-        (plug.electrode * MM, plug.insulator_tip * MM, 0.12 * MM),
-        (1.3 * MM, (plug.tip + plug.gap + 0.05) * MM, 0.04 * MM),
+    e, middle = plug.edge, 0.05 * plug.gap
+    fine = [  # r and z of a round spot, its radius, length of the edges in it, all in mm
+        (plug.electrode - e, plug.tip - e, 1.1 * e, 0.2 * e),
+        (1.15, plug.tip + plug.gap + 0.2, 0.22, 0.04),
+        (0.0, plug.tip + plug.gap / 2, 0.0, middle),
+        (plug.electrode, plug.insulator_tip, 0.0, 0.12),
     ]
 
     def size(x: np.ndarray) -> np.ndarray:
         z = x[:, 1] / MM
         body = 0.45 + 0.25 * np.maximum(0, x[:, 0] / MM - 7) + 0.25 * np.maximum(0, np.maximum(z - 26, -56 - z))
         h = np.minimum(body, 5.0) * MM
-        for r, zz, least in fine:
-            h = np.minimum(h, least + 0.22 * np.hypot(x[:, 0] - r, x[:, 1] - zz))
+        for r, zz, radius, least in fine:
+            d = np.maximum(0, np.hypot(x[:, 0] / MM - r, z - zz) - radius)
+            h = np.minimum(h, (least + 0.15 * d) * MM)
         return scale * h
 
     return make_mesh(regions, size)

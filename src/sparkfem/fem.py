@@ -115,10 +115,37 @@ def gradient(mesh: Mesh, u: np.ndarray) -> np.ndarray:
     return np.einsum("nia,ni->na", g, u[mesh.t])
 
 
-def smooth_gradient(mesh: Mesh, u: np.ndarray, tri: np.ndarray) -> np.ndarray:
-    """Gradient at the nodes: mean over the triangles of the mask, weighted with the area. Other nodes get nan."""
-    g, w = gradient(mesh, u)[tri], mesh.areas()[tri]
+def smooth_gradient(mesh: Mesh, u: np.ndarray, tri: np.ndarray, fit: bool = True) -> np.ndarray:
+    """Gradient at the nodes from the triangles of the mask. Nodes that touch none of them get nan.
+
+    A linear function is fitted to the gradients of the triangles around a node, two rings of them, near ones count
+    more. fit=False takes the plain mean of the triangles that touch the node. It is too small at the surface of a
+    conductor, because all triangles lie on one side.
+    """
+    n, g, centre = len(mesh.p), gradient(mesh, u)[tri], mesh.p[mesh.t[tri]].mean(1)
     t = mesh.t[tri]
-    total = np.bincount(t.ravel(), np.repeat(w, 3), len(mesh.p))
-    with np.errstate(invalid="ignore"):
-        return np.stack([np.bincount(t.ravel(), np.repeat(w * g[:, k], 3), len(mesh.p)) / total for k in (0, 1)], 1)
+    if not fit:
+        w = np.repeat(mesh.areas()[tri], 3)
+        total = np.bincount(t.ravel(), w, n)
+        with np.errstate(invalid="ignore"):
+            return np.stack([np.bincount(t.ravel(), w * np.repeat(g[:, k], 3), n) / total for k in (0, 1)], 1)
+    touch = csr_matrix((np.ones(t.size), (t.ravel(), np.repeat(np.arange(len(t)), 3))), shape=(n, len(t)))
+    near = ((touch @ touch.T) @ touch).tocoo()
+    d = centre[near.col] - mesh.p[near.row]
+    square = (d**2).sum(1)
+    scale = np.sqrt(np.bincount(near.row, square, n) / np.maximum(np.bincount(near.row, minlength=n), 1))
+    scale[scale == 0] = 1
+    d = d / scale[near.row, None]
+    w = 1 / (d**2).sum(1).clip(1e-3)
+    basis = np.column_stack([np.ones(len(d)), d])
+    normal = np.zeros((n, 3, 3))
+    right = np.zeros((n, 3, 2))
+    for a in range(3):
+        for b in range(3):
+            normal[:, a, b] = np.bincount(near.row, w * basis[:, a] * basis[:, b], n)
+        for b in range(2):
+            right[:, a, b] = np.bincount(near.row, w * basis[:, a] * g[near.col, b], n)
+    out = np.full((n, 2), np.nan)
+    good = np.bincount(near.row, minlength=n) >= 4
+    out[good] = np.linalg.solve(normal[good], right[good])[:, 0]
+    return out

@@ -1,9 +1,12 @@
 """When does the gap break down. Air, distances in mm, voltages in kV.
 
 Streamer criterion: an avalanche has to grow to about exp(9.15) electrons on its way through the gap. The growth in air
-follows the formula of Petcharaks (thesis, ETH Zurich, 1995), valid for 2.5 to 7 kV/(mm bar) at 20 C. The same constants
-give the known sparking voltages of plane gaps, see tests. Paschen's law with Townsend's constants for air
-(Kuffel, Zaengl, Kuffel, High Voltage Engineering) stands beside it as a check.
+follows the formula of Petcharaks (thesis, ETH Zurich, 1995): a square law from 2.588 to 7.943 kV/(mm bar), a straight
+line above. The same constants give the known sparking voltages of plane gaps, see tests.
+
+Paschen's law with Townsend's constants for air (Kuffel, Zaengl, Kuffel, High Voltage Engineering) stands beside it as
+a check. These constants belong to fields of 100 to 800 V/(cm Torr), that is 7.5 to 60 kV/(mm bar). A dense gas breaks
+down at about 3, so there they give too much.
 
 Pressure enters as the density of the gas: delta = p / 1 bar * 293 K / T.
 """
@@ -14,6 +17,7 @@ import numpy as np
 from scipy.optimize import brentq
 
 C, E_CRIT, A = 1.6053, 2.165, 0.2873  # mm bar / kV^2, kV / (mm bar), 1 / (mm bar)
+E_HIGH, SLOPE, SHIFT = 7.943, 16.7766, 80.006  # kV / (mm bar), 1 / kV, 1 / (mm bar)
 CRITICAL = 9.15
 
 
@@ -24,8 +28,9 @@ def density(p_bar: float, t_kelvin: float) -> float:
 
 def growth(e: np.ndarray, delta: float) -> np.ndarray:
     """Effective ionisation coefficient in 1/mm for the field e in kV/mm, zero below the critical field."""
-    x = np.asarray(e) / delta - E_CRIT
-    return np.where(x > 0, np.maximum(0, C * x**2 - A), 0) * delta
+    x = np.asarray(e, float) / delta
+    square = np.where(x > E_CRIT, np.maximum(0, C * (x - E_CRIT) ** 2 - A), 0)
+    return np.where(x > E_HIGH, SLOPE * x - SHIFT, square) * delta
 
 
 def uniform(gap: float, delta: float = 1.0) -> float:
@@ -40,8 +45,8 @@ def paschen(gap: float, delta: float = 1.0, gamma: float = 0.01) -> float:
 
 
 def table(gap: float, delta: float = 1.0) -> float:
-    """Formula fitted to measured sparking voltages of plane gaps in air: 24.22 dx + 6.08 sqrt(dx), x in cm."""
-    x = gap * delta / 10
+    """Formula fitted to measured sparking voltages of plane gaps: 24.22 x + 6.08 sqrt(x), x in cm at 760 Torr."""
+    x = gap * delta * 750.06 / 760 / 10
     return 24.22 * x + 6.08 * np.sqrt(x)
 
 

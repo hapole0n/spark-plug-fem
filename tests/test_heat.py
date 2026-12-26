@@ -39,6 +39,31 @@ def test_cooling_rod_against_bessel_series():
     assert u == pytest.approx(exact, abs=2e-3)
 
 
+def test_borders_have_the_right_size():
+    """Areas in contact with the head and with the gas, worked out from the dimensions of the plug."""
+    h = Heat(scale=1.4)
+    b, m = h.border, h.mesh
+    r, dz = m.p[b.edges, 0], np.hypot(*(m.p[b.edges[:, 1]] - m.p[b.edges[:, 0]]).T)
+    area = np.pi * r.sum(1) * dz * 1e6
+    assert area[h.head_part].sum() == pytest.approx(2 * np.pi * 6.6 * 19 + np.pi * (9.2**2 - 6.6**2))
+    end = b.radiates & (m.p[b.edges, 1].mean(1) > 19e-3 - 1e-9)
+    ring, face = np.pi * (6.6**2 - 4.5**2), np.pi * (2.3**2 - 1.25**2)
+    slope = np.pi * (2.3 + 2.3 + 1.3 * 1.5 / 13) * np.hypot(1.5, 1.3 * 1.5 / 13)
+    pin = 2 * np.pi * 1.25 * 1.5 + np.pi * 1.25**2
+    # the slope of the nose has no corner at 19 mm, so it is divided at the end of the next triangle
+    assert area[end].sum() == pytest.approx(ring + face + slope + pin, rel=0.04)
+    assert b.h[end] == pytest.approx(FULL.h_gas)
+    assert FULL.pocket * FULL.h_gas <= b.h[b.radiates].min() < 0.4 * FULL.h_gas
+
+
+def test_radiation_is_stefan_boltzmann():
+    """The linear form gives sigma e (T^4 - Tw^4) for a surface at 700 C and walls at 120 C."""
+    h = Heat(load=replace(FULL, h_gas=0.0, emissivity=0.6), scale=2)
+    c, q = h._outside(np.full(len(h.mesh.p), 700.0))
+    flux = (c * 700.0 - q)[h.border.radiates]
+    assert flux == pytest.approx(0.6 * 5.670374e-8 * (973.15**4 - 393.15**4))
+
+
 def test_heat_in_equals_heat_out():
     h = Heat(scale=1.4)
     into, head, air = h.flows(h.steady()).values()

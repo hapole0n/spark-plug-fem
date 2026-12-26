@@ -1,8 +1,9 @@
 """The voltage map of June 2026 again, with this solver.
 
 The project file of that calculation names the parts, materials and voltages, and one picture shows the result. The CAD
-model itself is not used here. The outline below has only the sizes that can be read off the picture with its scale bar:
-a rod at 12 V, a shell at 0 V, air around them. Permittivity 1 everywhere, as in the project file.
+model itself is not part of this repository. The outline below keeps only the main sizes of the metal parts, rounded.
+The ceramic parts are missing on purpose: all of them had the permittivity 1 in June, so for the field they were air.
+One of these parts was the centre electrode, see notes/2026-06-ansys.md.
 
 data/june_profiles.csv holds the voltage along two lines in the air beside the plug, read from the colours of the
 picture. z starts at the end of the terminal and runs towards the spark, r is the distance from the axis.
@@ -20,44 +21,38 @@ from .geometry import MM
 from .mesh import Region, make_mesh
 
 DATA = Path(__file__).resolve().parents[2] / "data" / "june_profiles.csv"
-LENGTH, BOX = 145.0, 60.5
-"""length of the plug and radius of a cylinder with the same cross section as the box of air, in mm"""
+LENGTH = 137.0
+"""length of the plug in mm"""
+BOX = 56.9
+"""radius in mm of a cylinder with the cross section of the box of air, three times 36.1 mm by three times 31.3 mm"""
 
 
 def outline() -> list[Region]:
-    """Rod, shell and air. The air reaches one length of the plug beyond both ends, as in the project file."""
+    """Metal parts and air. The air reaches one length of the plug beyond both ends, as in the project file."""
     parts = {
         "air": [(0, -LENGTH), (BOX, -LENGTH), (BOX, 2 * LENGTH), (0, 2 * LENGTH)],
-        "stud": [(0, 0), (5.5, 0), (5.5, 30), (4, 30), (4, 74), (0, 74)],
-        "shell": [
-            (9, 58),
-            (11, 58),
-            (17.5, 63),
-            (17.5, 74),
-            (14, 78),
-            (14, 120),
-            (9.5, 126),
-            (9.5, 136),
-            (4, 140),
-            (4, 145),
-            (0, 145),
-            (0, 87),
-            (6, 85),
-            (9, 80),
-        ],
-    }
+        # terminal nut and the rod behind it, 12 V
+        "stud": [(0, 0), (5.5, 0), (5.5, 17), (3.8, 17), (3.8, 26), (3.5, 28), (3.5, 75.5), (0, 75.5)],
+        # the disc called Resistor, 0.4 mm away from the rod, it floats
+        "disc": [(0, 75.9), (3.8, 75.9), (3.8, 78.4), (0, 78.4)],
+        # shell with its hexagon as a circle, gasket ring, thread as a cylinder
+        "shell": [(9.5, 60.6), (12.5, 65.1), (15.6, 65.6), (15.6, 76.1), (12.5, 76.1), (12.5, 81.8), (14.5, 81.8),
+                  (14.5, 93.3), (10, 93.3), (10, 98.2), (14, 98.2), (14, 103.2), (10, 103.2), (10, 128.5), (7.7, 130.3),
+                  (6, 130.3), (6, 119.1), (5, 118.1), (5, 116.1), (5.7, 115.4), (5.7, 89.6), (9.4, 80.6), (9.4, 60.6)],
+        "ground": [(0, 134.9), (2.5, 134.9), (2.5, 136.8), (0, 136.8)],
+    }  # fmt: skip
     return [Region(k, tuple((r * MM, z * MM) for r, z in v)) for k, v in parts.items()]
 
 
 def solve_june(scale: float = 1.0) -> Field:
-    """Rod at 12 V, shell at 0 V, nothing else."""
+    """Nut and rod at 12 V, shell and ground electrode at 0 V, the disc without a connection."""
 
     def size(x: np.ndarray) -> np.ndarray:
-        z = x[:, 1] / MM
-        away = np.maximum(0, x[:, 0] / MM - 15) + np.maximum(0, -z) + np.maximum(0, z - LENGTH)
-        return scale * MM * np.minimum(8, 1.2 + 0.12 * away)
+        r, z = x.T / MM
+        away = np.maximum(0, r - 15) + np.maximum(0, -z) + np.maximum(0, z - LENGTH)
+        return scale * MM * np.minimum(np.minimum(8, 1.0 + 0.12 * away), 0.25 + 0.2 * np.hypot(r - 2, z - 75.7))
 
-    return solve_field(make_mesh(outline(), size), 12.0, hot=("stud",), earth=("shell",))
+    return solve_field(make_mesh(outline(), size), 12.0, hot=("stud",), floating=("disc",), earth=("shell", "ground"))
 
 
 def read_profiles(path: Path = DATA) -> dict[str, np.ndarray]:

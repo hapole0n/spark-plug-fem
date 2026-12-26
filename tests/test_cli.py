@@ -14,4 +14,4 @@ def test_results_are_added_to_the_file(tmp_path):
     main(["results", "--only", "june", "--out", str(f)])
     data = json.loads(f.read_text())
     assert data["other"] == 1
-    assert data["june"]["own solution, V"] == [0.0, 12.0]
+    assert data["june"]["this solver, V"] == [0.0, 12.0]

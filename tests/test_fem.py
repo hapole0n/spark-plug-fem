@@ -2,9 +2,9 @@ import numpy as np
 import pytest
 
 from sparkfem.electric import EPS0, solve_field
-from sparkfem.fem import edge_load, edge_mass, load, mass, solve, stiffness
+from sparkfem.fem import edge_load, edge_mass, load, mass, smooth_gradient, solve, stiffness
 from sparkfem.geometry import plug_mesh
-from sparkfem.june import compare
+from sparkfem.june import compare, read_profiles, solve_june
 from sparkfem.verify import R_IN, R_MID, R_OUT, layered, rod, tube
 
 
@@ -26,6 +26,18 @@ def test_two_layers_between_cylinders():
         assert (k @ v).sum() == pytest.approx(0, abs=1e-9 * c * EPS0)
     assert err[-1] < 3e-4
     assert err[0] / err[2] > 8
+
+
+def test_field_at_a_surface():
+    """E = 1 / (r ln(b / a)) also on the metal, where a plain mean of the triangles is too small."""
+    m = tube(0.1e-3)
+    inner, outer = sides(m)
+    v = solve(stiffness(m, np.ones(len(m.t))), {1.0: inner, 0.0: outer})
+    everywhere = np.ones(len(m.t), bool)
+    exact = 1 / (R_IN * np.log(R_OUT / R_IN))
+    fit, plain = (-smooth_gradient(m, v, everywhere, fit=x)[inner, 0] / exact - 1 for x in (True, False))
+    assert np.abs(fit).max() < 0.03
+    assert abs(fit.mean()) < abs(plain.mean()) / 2
 
 
 def test_floating_layer_takes_the_voltage_of_the_divider():
@@ -89,11 +101,27 @@ def test_voltage_stays_between_the_electrodes_and_charge_is_balanced():
     assert 8e-12 < f.capacitance < 25e-12
 
 
-def test_interrupted_way_leaves_no_voltage_at_the_spark():
-    f = solve_field(plug_mesh(), 12.0, eps=1, hot=("stud",), floating=("electrode", "core"))
-    assert 0 < f.floating < 0.1
+def test_electrode_that_does_not_conduct_leaves_no_voltage_at_the_gap():
+    """The material of June in the electrode: almost nothing of the 12 V is left at its tip."""
+    m = plug_mesh()
+    tip = np.array([[0.0, 22e-3]])
+    dead = solve_field(m, 12.0, eps=1, hot=("stud", "glass"))
+    assert 0 < dead.mesh.value(dead.v, tip)[0] < 0.2
+    assert solve_field(m, 12.0).v[m.nodes("electrode")].min() == 12
 
 
 def test_map_of_june():
-    for row in compare().values():
-        assert row["rms"] < 0.45
+    """Sizes and materials of the project file, nothing is fitted. The colours can be read to a part of 1.4 V."""
+    f = solve_june()
+    for row in compare(f).values():
+        assert row["rms"] < 0.3
+        assert row["largest"] < 0.6
+    assert 8.8 < f.floating < 10.2  # the disc is yellow in the picture
+
+
+def test_box_of_june():
+    """Twice as much air around the plug changes the map by more than the comparison allows, so the box matters."""
+    f = solve_june()
+    side = read_profiles()["left"]
+    below = side[side[:, 0] < -60]
+    assert f.mesh.value(f.v, below[:, [1, 0]] * 1e-3) == pytest.approx(below[:, 2], abs=0.2)
