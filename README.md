@@ -20,7 +20,7 @@ The project began in June 2026 as an assignment with Ansys Maxwell. My report ca
 
 ![Two sections of the plug: in the upper one the voltage ends at the centre electrode, in the lower one it reaches the gap](docs/assets/voltage.webp)
 
-The map of June shows less than 0.4 V at the end where the spark should be. The reason is in the project file. The whole centre electrode, 56 mm long, had got the material Ceramic5. The solver takes it as a non-conductor, so the 12 V ended at the rod behind it. The upper half of the film puts the materials of June into the plug of this repository: 0.07 V are left at the tip of the electrode. In the lower half the electrode conducts.
+The map of June shows less than 0.4 V at the end where the spark should be. The reason is in the project file. The whole centre electrode, 55 mm long, had got the material Ceramic5. The solver takes it as a non-conductor, so the 12 V ended at the rod behind it. The upper half of the film puts the materials of June into the plug of this repository: 0.07 V are left at the tip of the electrode. In the lower half the electrode conducts.
 
 Ceramic5 is a permanent magnet in the Ansys library. The insulator had it too, with a relative permittivity of 1. Alumina has about 9.5. With it the capacitance of the plug rises from 2.6 to 15.7 pF.
 
@@ -167,7 +167,7 @@ tools         cutaway view, films, charts, window style
 
 ## About
 
-Course: Modelling and Computer Simulation of Electrical Devices, master's degree, Lublin University of Technology. The Ansys calculation is from June 2026. The report and the project file are not here, because they contain a name that I do not publish and a CAD model signed by somebody else. About 25 rounded sizes of the metal parts in `june.py` and the places of the parts in `data/june_setup.csv` were read from that model. Its geometry is not here. Everything in this repository was written in December 2026.
+Course: Modelling and Computer Simulation of Electrical Devices, master's degree, Lublin University of Technology. The Ansys calculation is from June 2026. The report and the project file are not here, because they contain a name that I do not publish and a CAD model signed by somebody else. About 40 rounded sizes of the metal parts in `june.py` and the places of the parts in `data/june_setup.csv` were read from that model. Its geometry is not here. Everything in this repository was written in December 2026.
 
 The code is under the [MIT licence](LICENSE), the fonts in `tools/style/fonts` under the SIL Open Font License.
 
