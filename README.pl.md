@@ -164,12 +164,12 @@ tools         widok w przekroju, filmy, wykresy, styl okien
 - Głowica od początku ma temperaturę końcową. W zimnym silniku ona też się dopiero nagrzewa.
 - Między ceramiką, uszczelką i korpusem nie ma oporu cieplnego styku. Prawdziwy stożek jest pewnie gorętszy.
 - Napięcie iskry dotyczy suchego powietrza bez paliwa, wolno rosnącego napięcia i czystych elektrod. Cewka musi mieć zapas. 10 bar i 600 K to jeden punkt pracy: biegunowość, gorące elektrody i turbulencja są pominięte, a silnik doładowany potrzebuje wyższego napięcia, bo gaz jest gęstszy.
-- Przy częściowym obciążeniu najdłuższy stożek ma w modelu 373 C, czyli mniej niż temperatura wypalania sadzy. Prawdziwe świece zwykle się wtedy oczyszczają, więc przyjęte częściowe obciążenie jest prawdopodobnie za zimne.
+- Przy częściowym obciążeniu stożek 14 mm ma w modelu 373 C, a najdłuższy 445 C, czyli mniej niż temperatura wypalania sadzy. Prawdziwe świece zwykle się wtedy oczyszczają, więc przyjęte częściowe obciążenie jest prawdopodobnie za zimne.
 - Mapa z czerwca jest odczytana z kolorów rysunku. Jeden kolor legendy obejmuje 1,4 V, więc część różnicy bierze się z odczytu.
 
 ## O projekcie
 
-Przedmiot: Modelowanie i symulacja komputerowa urządzeń elektrycznych, studia magisterskie, Politechnika Lubelska. Obliczenie w Ansysie jest z czerwca 2026. Sprawozdania i pliku projektu tu nie ma, bo zawierają nazwisko, którego nie publikuję, i model CAD podpisany przez inną osobę. Z tego modelu odczytano około 25 zaokrąglonych wymiarów części metalowych, które są w `june.py`, i nic więcej. Wszystko w tym repozytorium powstało w grudniu 2026.
+Przedmiot: Modelowanie i symulacja komputerowa urządzeń elektrycznych, studia magisterskie, Politechnika Lubelska. Obliczenie w Ansysie jest z czerwca 2026. Sprawozdania i pliku projektu tu nie ma, bo zawierają nazwisko, którego nie publikuję, i model CAD podpisany przez inną osobę. Z tego modelu odczytano około 25 zaokrąglonych wymiarów części metalowych w `june.py` i położenie części w `data/june_setup.csv`. Samej geometrii tu nie ma. Wszystko w tym repozytorium powstało w grudniu 2026.
 
 Kod jest na licencji [MIT](LICENSE), czcionki w `tools/style/fonts` na licencji SIL Open Font License.
 

@@ -162,12 +162,12 @@ tools         cutaway view, films, charts, window style
 - The cylinder head has its end temperature from the start. In a cold engine it warms up too.
 - There is no contact resistance for heat between ceramic, seal and shell. A real nose is probably hotter.
 - The voltage for a spark is for dry air without fuel, for slowly rising voltage and clean electrodes. A coil needs a reserve above it. 10 bar and 600 K are one operating point: polarity, hot electrodes and turbulence are left out, and a supercharged engine needs a higher voltage because the gas is denser.
-- At part load the model gives 373 C at the longest nose, which is below the temperature at which soot burns off. Real plugs usually clean themselves there, so the assumed part load is probably too cold.
+- At part load the model gives 373 C at the nose of 14 mm and 445 C at the longest one, both below the temperature at which soot burns off. Real plugs usually clean themselves there, so the assumed part load is probably too cold.
 - The June map was read from the colours of a picture. One colour band is 1.4 V wide, so a part of the difference comes from the reading.
 
 ## About
 
-Course: Modelling and Computer Simulation of Electrical Devices, master's degree, Lublin University of Technology. The Ansys calculation is from June 2026. The report and the project file are not here, because they contain a name that I do not publish and a CAD model signed by somebody else. About 25 rounded sizes of the metal parts in `june.py` were read from that model, nothing else was taken from it. Everything in this repository was written in December 2026.
+Course: Modelling and Computer Simulation of Electrical Devices, master's degree, Lublin University of Technology. The Ansys calculation is from June 2026. The report and the project file are not here, because they contain a name that I do not publish and a CAD model signed by somebody else. About 25 rounded sizes of the metal parts in `june.py` and the places of the parts in `data/june_setup.csv` were read from that model. Its geometry is not here. Everything in this repository was written in December 2026.
 
 The code is under the [MIT licence](LICENSE), the fonts in `tools/style/fonts` under the SIL Open Font License.
 
