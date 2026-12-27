@@ -9,7 +9,7 @@ import pytest
 from sparkfem import Plug, breakdown, june, plug_mesh
 from sparkfem.electric import Gap, solve_field
 from sparkfem.experiments import IGNITION
-from sparkfem.heat import IDLE, Heat
+from sparkfem.heat import CLEAN, IDLE, Heat, reaches, steps
 
 ROOT = Path(__file__).resolve().parents[1]
 R = json.loads((ROOT / "results.json").read_text(encoding="utf-8"))
@@ -37,6 +37,13 @@ def test_nose_again():
     n = R["nose"]["nose, mm"]
     for heat, name in ((Heat(Plug(nose=14)), "full load, C"), (Heat(Plug(nose=8), IDLE), "idle, C")):
         assert heat.steady()[heat.nose] == pytest.approx(R["nose"][name][n.index(heat.plug.nose)], abs=2)
+
+
+def test_warm_up_again():
+    h = Heat(Plug(nose=14), scale=1.4)
+    t = steps(9)
+    row = R["warm up"]["nose 14 mm"]
+    assert reaches(t, h.run(t)[:, h.nose], CLEAN) == pytest.approx(row["to 500 C, s"], rel=0.02)
 
 
 @pytest.mark.parametrize("name", ["README.md", "README.pl.md"])

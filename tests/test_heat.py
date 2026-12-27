@@ -86,9 +86,39 @@ def test_longer_nose_and_more_load_are_hotter():
 
 def test_warm_up_ends_at_the_steady_state():
     h = Heat(scale=2)
-    u = h.run(steps(3000, 0.1, 1.3, 300))
+    u = h.run(steps(3000, 0.1, 1.15, 100))
     assert u[-1] == pytest.approx(h.steady(), abs=0.5)
-    assert (np.diff(u[:, h.nose]) > -1e-9).all()
+    assert (np.diff(u[:, h.nose]) > -1e-3).all()
+
+
+def heat_content(h, u):
+    """Heat in J that the plug holds above 20 C: integral of density times c over the temperature, over the volume."""
+    m, total = h.mesh, 0.0
+    mean, r = u[m.t].mean(1), m.p[m.t, 0].mean(1)
+    grid = np.linspace(20, 1100, 2000)
+    for i, name in enumerate(m.names):
+        part = m.region == i
+        c = h.materials[name].c(grid) * h.materials[name].rho
+        sums = np.concatenate([[0], np.cumsum((c[1:] + c[:-1]) / 2 * np.diff(grid))])
+        total += (2 * np.pi * r * m.areas() * np.interp(mean, grid, sums))[part].sum()
+    return total
+
+
+def test_heat_that_came_in_is_in_the_plug():
+    """Heat flow through the border added up over 10 s equals the heat content, about 1 kJ."""
+    h = Heat(scale=1.4)
+    t = steps(10, 0.02, 1.1, 0.4)
+    u = h.run(t)
+    net = np.array([a - b - c for a, b, c in (h.flows(x).values() for x in u)])
+    came = ((net[1:] + net[:-1]) / 2 * np.diff(t)).sum()
+    assert came > 500
+    assert heat_content(h, u[-1]) == pytest.approx(came, rel=5e-3)
+
+
+def test_smaller_steps_change_little():
+    h = Heat(scale=2)
+    a, b = (h.run(t)[-1, h.nose] for t in (steps(5), steps(5, 0.005, 1.03, 0.25)))
+    assert a == pytest.approx(b, rel=2e-3)
 
 
 def test_reaches():

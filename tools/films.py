@@ -147,7 +147,8 @@ MP4 = {
 
 
 def save(name: str, frames: list[np.ndarray], ms: list[int], quality=80):
-    size = ostre.zapisz(frames, OUT / f"{name}.webp", ms, quality)
+    # kmax=1: every frame is a full one. Otherwise the encoder leaves out small changes and old blocks stay visible.
+    size = ostre.zapisz(frames, OUT / f"{name}.webp", ms, quality, kmax=1)
     print(name, len(frames), "frames", round(size / 1e6, 2), "MB", flush=True)
     folder = os.environ.get("SPARKFEM_MP4")
     if folder:
@@ -509,6 +510,8 @@ def charts():
     a.loglog(h, e, "o-", color=NAVY, label="this solver")
     a.loglog(h, e[-1] * (h / h[-1]) ** 2, "--", color=GRAY, label="square of the edge")
     a.set(xlabel="edge of a triangle, mm", ylabel="largest error for 1 V", title="Coaxial tube with two layers")
+    a.set_xticks(h, [f"{x:g}" for x in h])
+    a.set_xticks([], minor=True)
     a.legend(fontsize=8.5)
     p = R["convergence"]["plug"]
     nodes = [x["nodes"] for x in p]
@@ -520,6 +523,8 @@ def charts():
     ):
         b.semilogx(nodes, [100 * (x[key] / p[-1][against] - 1) for x in p], line, color=col, label=name)
     b.set(xlabel="nodes", ylabel="% from the finest mesh", title="The plug")
+    b.set_xticks([2000, 5000, 10000, 20000], ["2000", "5000", "10 000", "20 000"])
+    b.set_xticks([], minor=True)
     b.legend(fontsize=8.5)
     okno(fig, OUT / "convergence.png", "mesh.csv", "chart")
 

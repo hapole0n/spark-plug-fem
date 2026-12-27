@@ -37,7 +37,7 @@ def compare_june() -> dict:
     live = solve_field(mesh, 12.0)
     return {
         "difference to Ansys beside the plug, V": {
-            k: {a: b if a == "points" else sig(b, 3) for a, b in v.items()} for k, v in rows.items()
+            k: {a: b if a == "points" else sig(b) for a, b in v.items()} for k, v in rows.items()
         },
         "Ansys legend, V": [-0.0380444823106492, 12.065567670558],
         "this solver, V": [float(old.v.min()), float(old.v.max())],
@@ -129,9 +129,9 @@ def warm_up() -> dict:
         h = Heat(Plug(nose=n))
         c = h.run(times)[:, h.nose]
         out[f"nose {n:g} mm"] = {
-            "to 500 C, s": sig(reaches(times, c, CLEAN), 3),
-            "to 850 C, s": sig(reaches(times, c, GLOW), 3),
-            "90 % of the rise, s": sig(reaches(times, c, 20 + 0.9 * (c[-1] - 20)), 3),
+            "to 500 C, s": sig(reaches(times, c, CLEAN)),
+            "to 850 C, s": sig(reaches(times, c, GLOW)),
+            "90 % of the rise, s": sig(reaches(times, c, 20 + 0.9 * (c[-1] - 20))),
             "after 60 s, C": round(float(c[-1])),
         }
     return out

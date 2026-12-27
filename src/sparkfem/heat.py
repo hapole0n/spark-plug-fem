@@ -129,17 +129,23 @@ class Heat:
         raise RuntimeError("the temperature does not settle")
 
     def run(self, times: np.ndarray, start: float = 20.0) -> np.ndarray:
-        """Temperatures at the given times, first time = start. Implicit Euler, two passes for the material values."""
-        u = np.full(len(self.mesh.p), float(start))
-        out = [u]
-        for dt in np.diff(times):
-            new = u
+        """Temperatures at the given times, start everywhere at the first one.
+
+        Backward differences of second order for steps of changing length, the first step is implicit Euler. Two passes
+        for the values that depend on the temperature.
+        """
+        out = [np.full(len(self.mesh.p), float(start))]
+        for i, dt in enumerate(np.diff(times)):
+            w = dt / (times[i] - times[i - 1]) if i else 0.0
+            older = out[-2] if i else out[-1]
+            now, last, before = (1 + 2 * w) / (1 + w), 1 + w, w**2 / (1 + w)
+            old = last * out[-1] - before * older
+            new = out[-1] + w * (out[-1] - older)
             for _ in range(2):
                 k, f = self._system(new)
                 m = mass(self.mesh, self._values(new, "c")).tocsc() / dt
-                new = splu((m + k).tocsc()).solve(f + m @ u)
-            u = new
-            out.append(u)
+                new = splu((now * m + k).tocsc()).solve(f + m @ old)
+            out.append(new)
         return np.array(out)
 
     def flows(self, u: np.ndarray) -> dict[str, float]:
