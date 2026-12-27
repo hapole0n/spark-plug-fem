@@ -20,7 +20,7 @@ The project began in June 2026 as an assignment with Ansys Maxwell. My report ca
 
 ![Two sections of the plug: in the upper one the voltage ends at the centre electrode, in the lower one it reaches the gap](docs/assets/voltage.webp)
 
-The map of June shows less than 0.4 V at the end where the spark should be. The reason is in the project file. The whole centre electrode, 55 mm long, had got the material Ceramic5. The solver takes it as a non-conductor, so the 12 V ended at the rod behind it. The upper half of the film puts the materials of June into the plug of this repository: 0.07 V are left at the tip of the electrode. In the lower half the electrode conducts.
+The map of June shows less than 0.4 V at the end where the spark should be. The reason is in the project file. The whole centre electrode, 56 mm long, had got the material Ceramic5. The solver takes it as a non-conductor, so the 12 V ended at the rod behind it. The upper half of the film puts the materials of June into the plug of this repository: 0.07 V are left at the tip of the electrode. In the lower half the electrode conducts.
 
 Ceramic5 is a permanent magnet in the Ansys library. The insulator had it too, with a relative permittivity of 1. Alumina has about 9.5. With it the capacitance of the plug rises from 2.6 to 15.7 pF.
 
@@ -161,12 +161,13 @@ tools         cutaway view, films, charts, window style
 - The gas has one mean temperature and one mean heat transfer for the whole engine cycle. A real tip swings a little with every combustion.
 - The cylinder head has its end temperature from the start. In a cold engine it warms up too.
 - There is no contact resistance for heat between ceramic, seal and shell. A real nose is probably hotter.
-- The voltage for a spark is for dry air without fuel, for slowly rising voltage and clean electrodes. A coil needs a reserve above it.
+- The voltage for a spark is for dry air without fuel, for slowly rising voltage and clean electrodes. A coil needs a reserve above it. 10 bar and 600 K are one operating point: polarity, hot electrodes and turbulence are left out, and a supercharged engine needs a higher voltage because the gas is denser.
+- At part load the model gives 373 C at the longest nose, which is below the temperature at which soot burns off. Real plugs usually clean themselves there, so the assumed part load is probably too cold.
 - The June map was read from the colours of a picture. One colour band is 1.4 V wide, so a part of the difference comes from the reading.
 
 ## About
 
-Course: Modelling and Computer Simulation of Electrical Devices, master's degree, Lublin University of Technology. The Ansys calculation is from June 2026. The report and the project file are not here, because they contain a name that I do not publish and a CAD model signed by somebody else. Everything in this repository was written in December 2026.
+Course: Modelling and Computer Simulation of Electrical Devices, master's degree, Lublin University of Technology. The Ansys calculation is from June 2026. The report and the project file are not here, because they contain a name that I do not publish and a CAD model signed by somebody else. About 25 rounded sizes of the metal parts in `june.py` were read from that model, nothing else was taken from it. Everything in this repository was written in December 2026.
 
 The code is under the [MIT licence](LICENSE), the fonts in `tools/style/fonts` under the SIL Open Font License.
 

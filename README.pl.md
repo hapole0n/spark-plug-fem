@@ -22,7 +22,7 @@ Podpisy na rysunku, od lewej: zacisk, izolator ceramiczny, stalowy korpus, miejs
 
 ![Dwa przekroje świecy: w górnym napięcie kończy się przed elektrodą środkową, w dolnym dochodzi do przerwy](docs/assets/voltage.webp)
 
-Mapa z czerwca pokazuje mniej niż 0,4 V na końcu, na którym powinna przeskoczyć iskra. Przyczyna jest w pliku projektu. Cała elektroda środkowa, o długości 55 mm, miała przypisany materiał Ceramic5. Program traktuje go jak izolator, dlatego 12 V kończyło się na pręcie przed elektrodą. Górna część filmu przenosi materiały z czerwca do świecy z tego repozytorium: na czubku elektrody zostaje 0,07 V. W dolnej części elektroda przewodzi.
+Mapa z czerwca pokazuje mniej niż 0,4 V na końcu, na którym powinna przeskoczyć iskra. Przyczyna jest w pliku projektu. Cała elektroda środkowa, o długości 56 mm, miała przypisany materiał Ceramic5. Program traktuje go jak izolator, dlatego 12 V kończyło się na pręcie przed elektrodą. Górna część filmu przenosi materiały z czerwca do świecy z tego repozytorium: na czubku elektrody zostaje 0,07 V. W dolnej części elektroda przewodzi.
 
 Ceramic5 to według biblioteki Ansysa magnes trwały. Miał go też izolator, i to z przenikalnością względną 1. Tlenek glinu ma około 9,5. Z tą wartością pojemność świecy rośnie z 2,6 do 15,7 pF.
 
@@ -163,12 +163,13 @@ tools         widok w przekroju, filmy, wykresy, styl okien
 - Gaz ma jedną średnią temperaturę i jeden średni współczynnik wymiany ciepła na cały cykl silnika. Prawdziwy czubek lekko zmienia temperaturę przy każdym spalaniu.
 - Głowica od początku ma temperaturę końcową. W zimnym silniku ona też się dopiero nagrzewa.
 - Między ceramiką, uszczelką i korpusem nie ma oporu cieplnego styku. Prawdziwy stożek jest pewnie gorętszy.
-- Napięcie iskry dotyczy suchego powietrza bez paliwa, wolno rosnącego napięcia i czystych elektrod. Cewka musi mieć zapas.
+- Napięcie iskry dotyczy suchego powietrza bez paliwa, wolno rosnącego napięcia i czystych elektrod. Cewka musi mieć zapas. 10 bar i 600 K to jeden punkt pracy: biegunowość, gorące elektrody i turbulencja są pominięte, a silnik doładowany potrzebuje wyższego napięcia, bo gaz jest gęstszy.
+- Przy częściowym obciążeniu najdłuższy stożek ma w modelu 373 C, czyli mniej niż temperatura wypalania sadzy. Prawdziwe świece zwykle się wtedy oczyszczają, więc przyjęte częściowe obciążenie jest prawdopodobnie za zimne.
 - Mapa z czerwca jest odczytana z kolorów rysunku. Jeden kolor legendy obejmuje 1,4 V, więc część różnicy bierze się z odczytu.
 
 ## O projekcie
 
-Przedmiot: Modelowanie i symulacja komputerowa urządzeń elektrycznych, studia magisterskie, Politechnika Lubelska. Obliczenie w Ansysie jest z czerwca 2026. Sprawozdania i pliku projektu tu nie ma, bo zawierają nazwisko, którego nie publikuję, i model CAD podpisany przez inną osobę. Wszystko w tym repozytorium powstało w grudniu 2026.
+Przedmiot: Modelowanie i symulacja komputerowa urządzeń elektrycznych, studia magisterskie, Politechnika Lubelska. Obliczenie w Ansysie jest z czerwca 2026. Sprawozdania i pliku projektu tu nie ma, bo zawierają nazwisko, którego nie publikuję, i model CAD podpisany przez inną osobę. Z tego modelu odczytano około 25 zaokrąglonych wymiarów części metalowych, które są w `june.py`, i nic więcej. Wszystko w tym repozytorium powstało w grudniu 2026.
 
 Kod jest na licencji [MIT](LICENSE), czcionki w `tools/style/fonts` na licencji SIL Open Font License.
 
