@@ -1,0 +1,310 @@
+{
+ "june": {
+  "difference to Ansys beside the plug, V": {
+   "left": {
+    "rms": 0.2352,
+    "largest": 0.5008,
+    "points": 43
+   },
+   "right": {
+    "rms": 0.2071,
+    "largest": 0.3845,
+    "points": 43
+   }
+  },
+  "Ansys legend, V": [
+   -0.0380444823106492,
+   12.065567670558
+  ],
+  "this solver, V": [
+   0.0,
+   12.0
+  ],
+  "disc between rod and electrode, V": 8.98,
+  "model of June, voltage at the tip of its electrode, V": 0.028,
+  "electrode that does not conduct, voltage at its tip, V": 0.0685,
+  "electrode of metal, voltage at its tip, V": 12.0
+ },
+ "capacitance": {
+  "alumina, pF": 15.67,
+  "permittivity 1 as in June, pF": 2.648
+ },
+ "spark": {
+  "density at the spark": 4.89,
+  "plates, 1 mm, 1 bar: streamer formula and formula fitted to measurements, kV": [
+   4.59,
+   4.3
+  ],
+  "plates, 1 mm, at the spark: the same two, kV": [
+   16.2,
+   15.9
+  ],
+  "gaps": [
+   {
+    "gap": 0.7,
+    "at 1 bar, kV": 3.5,
+    "at the spark, kV": 11.8,
+    "from the edge, kV": 11.8,
+    "from the middle, kV": 12.1,
+    "parallel plates, kV": 12.1,
+    "Paschen, kV": 13.9,
+    "field at the edge / middle": 1.85
+   },
+   {
+    "gap": 0.8,
+    "at 1 bar, kV": 3.83,
+    "at the spark, kV": 13.0,
+    "from the edge, kV": 13.0,
+    "from the middle, kV": 13.5,
+    "parallel plates, kV": 13.5,
+    "Paschen, kV": 15.6,
+    "field at the edge / middle": 1.96
+   },
+   {
+    "gap": 0.9,
+    "at 1 bar, kV": 4.16,
+    "at the spark, kV": 14.1,
+    "from the edge, kV": 14.1,
+    "from the middle, kV": 14.9,
+    "parallel plates, kV": 14.9,
+    "Paschen, kV": 17.3,
+    "field at the edge / middle": 2.07
+   },
+   {
+    "gap": 1.0,
+    "at 1 bar, kV": 4.47,
+    "at the spark, kV": 15.0,
+    "from the edge, kV": 15.0,
+    "from the middle, kV": 16.2,
+    "parallel plates, kV": 16.2,
+    "Paschen, kV": 18.9,
+    "field at the edge / middle": 2.18
+   },
+   {
+    "gap": 1.1,
+    "at 1 bar, kV": 4.76,
+    "at the spark, kV": 15.9,
+    "from the edge, kV": 15.9,
+    "from the middle, kV": 17.6,
+    "parallel plates, kV": 17.6,
+    "Paschen, kV": 20.5,
+    "field at the edge / middle": 2.28
+   },
+   {
+    "gap": 1.2,
+    "at 1 bar, kV": 5.05,
+    "at the spark, kV": 16.7,
+    "from the edge, kV": 16.7,
+    "from the middle, kV": 19.0,
+    "parallel plates, kV": 19.0,
+    "Paschen, kV": 22.1,
+    "field at the edge / middle": 2.39
+   },
+   {
+    "gap": 1.3,
+    "at 1 bar, kV": 5.32,
+    "at the spark, kV": 17.4,
+    "from the edge, kV": 17.4,
+    "from the middle, kV": 20.3,
+    "parallel plates, kV": 20.3,
+    "Paschen, kV": 23.7,
+    "field at the edge / middle": 2.52
+   },
+   {
+    "gap": 1.5,
+    "at 1 bar, kV": 5.81,
+    "at the spark, kV": 18.7,
+    "from the edge, kV": 18.7,
+    "from the middle, kV": 23.0,
+    "parallel plates, kV": 23.0,
+    "Paschen, kV": 26.8,
+    "field at the edge / middle": 2.76
+   }
+  ],
+  "worn: gap 1.3 mm, edge 0.4 mm, kV": 19.4,
+  "field from the edge / field in the middle, after 0, 0.1, 0.2, 0.3 mm": [
+   2.11,
+   1.29,
+   1.01,
+   0.859
+  ],
+  "energy in the capacitance of the plug, mJ": 1.8,
+  "12 V is smaller than needed by a factor of": 1200.0
+ },
+ "nose": {
+  "nose, mm": [
+   8.0,
+   10.0,
+   12.0,
+   14.0,
+   16.0,
+   18.0
+  ],
+  "full load, C": [
+   477,
+   542,
+   601,
+   654,
+   698,
+   737
+  ],
+  "part load, C": [
+   259,
+   296,
+   334,
+   373,
+   410,
+   445
+  ],
+  "idle, C": [
+   141,
+   155,
+   170,
+   187,
+   205,
+   224
+  ],
+  "heat of the 14 mm plug at full load, W": {
+   "in from the gas, radiation subtracted": 190.6,
+   "to the head": 187.3,
+   "to the air outside": 3.276
+  },
+  "14 mm, full load, with and without copper in the electrode, C": {
+   "nose": [
+    654,
+    781
+   ],
+   "electrode": [
+    621,
+    761
+   ]
+  }
+ },
+ "warm up": {
+  "nose 8 mm": {
+   "to 500 C, s": null,
+   "to 850 C, s": null,
+   "90 % of the rise, s": 7.295,
+   "after 60 s, C": 476
+  },
+  "nose 14 mm": {
+   "to 500 C, s": 6.402,
+   "to 850 C, s": null,
+   "90 % of the rise, s": 11.34,
+   "after 60 s, C": 653
+  },
+  "nose 18 mm": {
+   "to 500 C, s": 5.554,
+   "to 850 C, s": null,
+   "90 % of the rise, s": 13.6,
+   "after 60 s, C": 736
+  }
+ },
+ "assumptions": {
+  "base, C": 654,
+  "gas temperature": [
+   -125,
+   123
+  ],
+  "heat transfer from the gas": [
+   -62,
+   49
+  ],
+  "contact with the head": [
+   2,
+   -2
+  ],
+  "temperature of the head": [
+   -12,
+   12
+  ],
+  "emissivity": [
+   4,
+   -4
+  ],
+  "gas around the nose": [
+   -4,
+   4
+  ],
+  "conductivity of the ceramic": [
+   23,
+   -20
+  ]
+ },
+ "convergence": {
+  "tube": [
+   {
+    "edge, mm": 0.8,
+    "nodes": 23,
+    "largest error, V": 0.00438,
+    "error of the capacitance": 0.0103
+   },
+   {
+    "edge, mm": 0.4,
+    "nodes": 75,
+    "largest error, V": 0.00283,
+    "error of the capacitance": 0.00233
+   },
+   {
+    "edge, mm": 0.2,
+    "nodes": 267,
+    "largest error, V": 0.000525,
+    "error of the capacitance": 0.000542
+   },
+   {
+    "edge, mm": 0.1,
+    "nodes": 1030,
+    "largest error, V": 0.000158,
+    "error of the capacitance": 0.000123
+   },
+   {
+    "edge, mm": 0.05,
+    "nodes": 4096,
+    "largest error, V": 4.4e-05,
+    "error of the capacitance": 3.15e-05
+   }
+  ],
+  "plug": [
+   {
+    "scale": 2.0,
+    "nodes": 1739,
+    "capacitance, pF": 16.1,
+    "spark, kV": 14.99,
+    "spark with the plain mean of the field, kV": 15.39,
+    "nose, C": 651.96
+   },
+   {
+    "scale": 1.4,
+    "nodes": 4106,
+    "capacitance, pF": 15.81,
+    "spark, kV": 15.05,
+    "spark with the plain mean of the field, kV": 15.2,
+    "nose, C": 652.28
+   },
+   {
+    "scale": 1.0,
+    "nodes": 6745,
+    "capacitance, pF": 15.78,
+    "spark, kV": 14.99,
+    "spark with the plain mean of the field, kV": 15.07,
+    "nose, C": 653.7
+   },
+   {
+    "scale": 0.7,
+    "nodes": 18093,
+    "capacitance, pF": 15.67,
+    "spark, kV": 15.0,
+    "spark with the plain mean of the field, kV": 15.04,
+    "nose, C": 653.96
+   },
+   {
+    "scale": 0.5,
+    "nodes": 27362,
+    "capacitance, pF": 15.65,
+    "spark, kV": 14.96,
+    "spark with the plain mean of the field, kV": 14.98,
+    "nose, C": 654.57
+   }
+  ]
+ }
+}
