@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0, December 2026
+## 1.0.0, January 2027
 
 - The setup and the result of the Ansys calculation of June 2026 as text and tables.
 - Own mesher and finite elements for bodies of revolution, checked against closed formulas and scikit-fem.
